@@ -53,6 +53,13 @@ checks: 10 passed and two expected failures capture backend limitations.
 - `get_product()` returns a live product dictionary. `all_products()` returns
   a new list but shares its dictionaries. Mutating a returned row changes
   later reads, so callers should treat catalog rows as read-only.
+- The compact JSON for `P-0061` (Gate Valve 50mm) is 3,791 characters; it is
+  the only one of 63 rows above the 2,000-character tool-result limit. Search
+  results omit descriptions because names, codes, category, price, and stock
+  are enough to identify and compare choices. `get_product_details` includes
+  the description but truncates it as needed to keep the serialized result
+  below the limit. This preserves the fields needed for selection while
+  avoiding oversized tool messages.
 - `search_async()` awaits `asyncio.sleep(0)` once, then calls synchronous
   `search()` on the event-loop thread. In the latest local run, 1,000 concurrent
   calls took `0.7370 s`, sequential awaits took `0.1658 s`, and an event-loop
